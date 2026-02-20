@@ -9,7 +9,6 @@ function setup() {
     console.log(pete.call());
 }
 
-
 /**
  * Represents an Animal
  */
@@ -19,7 +18,6 @@ class Animal {
     #age;
     #posX;
     #posY;
-
 
     /**
      * Creates a new Animal
@@ -36,7 +34,6 @@ class Animal {
         this.#posY = Math.round(Math.random() * 500);
     }
 
-
     /**
      * Gets the animal's x coordinate
      * @returns {number}
@@ -44,7 +41,6 @@ class Animal {
     getX() {
         return this.#posX;
     }
-
 
     /**
      * Gets the animal's y coordinate
@@ -54,7 +50,6 @@ class Animal {
         return this.#posY;
     }
 
-
     /**
      * Returns the animal's health level.
      * @returns {number}
@@ -63,14 +58,12 @@ class Animal {
         return this.#healthLevel;
     }
 
-
     /**
      * Decreases the animal's health. The health level cannot fall below 0.
      */
     decreaseHealth() {
         this.#healthLevel = Math.max(0, this.#healthLevel - 1);
     }
-
 
     /**
      * Gets the animal's age
@@ -80,7 +73,6 @@ class Animal {
         return this.#age;
     }
 
-
     /**
      * Returns a message from the animal
      * @returns {string}
@@ -88,7 +80,6 @@ class Animal {
     call() {
         return `Hello, my name is ${this.#name}`;
     }
-
 
     /**
      * Move the animal to the given x position
@@ -98,7 +89,6 @@ class Animal {
         this.#posX = newPosX;
     }
 
-
     /**
      * Move the animal to the given y position
      * @param {number} newPosY The new y position
@@ -106,8 +96,34 @@ class Animal {
     moveY(newPosY) {
         this.#posY = newPosY;
     }
+
+    // Helper for subclasses to reduce health by custom amounts
+    _reduceHealthByAmount(amount) {
+        this.#healthLevel = Math.max(0, this.#healthLevel - amount);
+    }
 }
 
+/**
+ * Task 1: Bird Subclass
+ */
+class Bird extends Animal {
+    #beakType;
+
+    constructor(name, health, beakType) {
+        super(name, health, 0); // Pass name and health to Animal, age default 0
+        this.#beakType = beakType;
+    }
+
+    getBeakType() {
+        return this.#beakType;
+    }
+
+    decreaseHealth() {
+        // Use the helper because #healthLevel is private to Animal
+        this._reduceHealthByAmount(5);
+       
+    }
+}
 
 /**
  * A subclass representing animals with fur
@@ -120,12 +136,56 @@ class FurryAnimal extends Animal {
         this.#furColour = colour;
     }
 
-
     /**
      * Gets the animal's fur colour.
      * @returns {Color}
      */
     getFurColour() {
         return this.#furColour;
+    }
+}
+
+/**
+ * Task 2: Cat Subclass
+ */
+class Cat extends FurryAnimal {
+    constructor(name, health, age, colour) {
+        super(name, health, age, colour);
+    }
+
+    jumpAt(bird) {
+        // Move cat to bird's location
+        this.moveX(bird.getX());
+        this.moveY(bird.getY());
+        // Decrease bird's health
+        bird.decreaseHealth();
+    }
+
+    // Override call for cats
+    call() {
+        return "meow";
+    }
+}
+
+/**
+ * Task 2: Dog Subclass
+ */
+class Dog extends FurryAnimal {
+    constructor(name, health, age, colour) {
+        super(name, health, age, colour);
+    }
+
+    barkAt(cat) {
+        // Calculate distance between dog and cat
+        const distance = Math.sqrt(
+            Math.pow(cat.getX() - this.getX(), 2) + 
+            Math.pow(cat.getY() - this.getY(), 2)
+        );
+
+        // If distance is less than 50
+        if (distance < 50) {
+            
+        }
+        
     }
 }
